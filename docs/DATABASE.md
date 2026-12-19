@@ -55,3 +55,17 @@ Deferred to later phases (designed for, not created yet): `meetings`, `meeting_n
 ## 6. Migrations policy
 
 Supabase CLI migrations in `supabase/migrations/`, numbered, forward-only. Destructive changes require explicit approval. `supabase/seed.sql` contains only synthetic demo data, never real personal data.
+
+## 7. Phase 1 implementation notes
+
+`supabase/migrations/0001_phase1_foundation.sql` creates all fifteen tables from §2 in one forward-only migration, plus indexes, RLS policies, and two triggers. Deviations and decisions worth recording:
+
+- **`contacts.company` → `company_id`.** The design table listed a free-text `company` column; the migration uses a `company_id` FK to `companies` instead, with an index, so organizations stay normalised from day one. Free-text company entry, if needed, can go in `relationship_context` or a later column.
+- **`audit_logs` is append-only for clients.** Policies allow `select` and `insert` only, and `update`/`delete` are revoked from `authenticated`. Audit rows are written by app code (and future server-side jobs); they are not editable through the client.
+- **RLS helper.** Policies call `public.current_workspace_id()`, a `security definer` function that resolves the caller's workspace from `public.users`. It has `execute` granted to `authenticated` only; `anon` is revoked from all tables in `public`.
+- **Signup trigger.** `public.handle_new_user()` creates a `workspaces` row and the matching `public.users` profile on `auth.users` insert, so a new account always has a tenant. It runs as `security definer` and is not callable directly.
+- **Updated-at trigger.** `public.set_updated_at()` keeps `updated_at` correct on tables that have the column.
+- **`users.role` is not an authorization lever yet.** The `users` update policy scopes edits to the caller's own row and forbids moving workspaces. Since every other policy is workspace-scoped, a self-service `role` change grants no extra access; real roles arrive with the invitation flow in a later phase.
+- **No service-role usage in Phase 1.** The app talks to Supabase with the anon key plus the user's session, so every query is subject to RLS by construction.
+
+Unverified against a live database: local Docker and the Supabase CLI were not available in the build environment, so the migration was reviewed but not applied. Applying it is the first step of the Phase 1 smoke test (see `docs/WORKLOG.md`, Session 2).

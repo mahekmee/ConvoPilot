@@ -1,0 +1,10 @@
+-- ConvoPilot — local seed data
+--
+-- SECURITY.md §6: seed data must be synthetic. Phase 1 has no user-facing data
+-- yet, and provisioning a workspace requires a real auth user (the
+-- `on_auth_user_created` trigger creates the workspace + profile on signup).
+--
+-- Create a local test account through /signup instead of seeding auth.users, then
+-- add demo contacts/conversations in Phase 2 when manual import exists. This file
+-- intentionally inserts nothing so `supabase db reset` cannot create fake
+-- "production" content.

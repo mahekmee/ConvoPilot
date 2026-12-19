@@ -6,7 +6,7 @@ ConvoPilot helps you understand and reply to professional emails, remember peopl
 
 ## Status
 
-MVP v0.1 in development. Architecture and planning documents are complete; implementation starts with Phase 1 (foundation). See `docs/OPENCODE_PROMPTS.md` for the prompt queue and `docs/WORKLOG.md` for session reports.
+Phase 1 (foundation) is implemented: Supabase wiring, env config, auth, the first migration with RLS, the dashboard shell and five MVP routes, the AI provider abstraction, typed errors, and tests. **The migration has not yet been applied to a live database** — see `docs/WORKLOG.md` (Session 2) for what is verified and what isn't. Phase 2 (Communication Studio) has not started.
 
 ## Documentation
 
@@ -25,17 +25,39 @@ Next.js (App Router) · TypeScript strict · Tailwind CSS · shadcn/ui · Supaba
 
 ## Development
 
-```bash
-npm install
-cp .env.example .env.local   # fill in Supabase + AI provider config
-npm run dev
-```
+Requirements: Node 20+ (developed on Node 24), npm. For the database: Docker + the [Supabase CLI](https://supabase.com/docs/guides/cli), or a cloud Supabase project.
 
 ```bash
-npm run lint        # ESLint
-npx tsc --noEmit    # type check
-npm run build       # production build
+npm install
+cp .env.example .env.local   # then fill in NEXT_PUBLIC_SUPABASE_URL / ANON_KEY
 ```
+
+Database (first run):
+
+```bash
+supabase start               # local stack; prints the URL + anon key for .env.local
+supabase db reset            # applies supabase/migrations/0001_phase1_foundation.sql + seed.sql
+```
+
+Then `npm run dev`, open `/signup`, and create an account. A database trigger provisions the workspace and profile on signup.
+
+## Scripts
+
+```bash
+npm run dev         # dev server
+npm run build       # production build (succeeds without Supabase env; app shows a setup notice)
+npm run start       # serve the production build
+npm run lint        # ESLint
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest, single run
+npm run test:watch  # Vitest, watch mode
+```
+
+Tests live in `tests/unit/**` and run in a Node environment with the `@/*` alias mapped to `src/`.
+
+## What works without a database
+
+If Supabase env vars are missing, the app does not crash: `(app)` routes render a setup notice explaining what to configure, and `/api/health` reports `supabaseConfigured: false`. Everything else (routing, layout, provider config parsing) still builds and runs.
 
 ## Principles
 
