@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { RequestContext } from "@/lib/auth/context";
 import { analyzeThread, storedAnalysisSchema, type StoredAnalysis } from "@/lib/ai/workflows/analyze-thread";
 import { draftReply, type DraftOptions, type WritingStyle } from "@/lib/ai/workflows/draft-reply";
+import { keyStorageConfigured } from "@/lib/ai/key-vault";
 import { resolveDirections, type ThreadMessage, type ThreadOwner } from "@/lib/ai/workflows/thread-input";
 import { latestForAi } from "@/lib/ai/limits";
 import { parseFile, parsePastedText, type ParseError, type ParsedThread } from "@/lib/conversations/parse";
@@ -119,33 +120,49 @@ export async function getConversation(ctx: RequestContext, id: string, context: 
   };
 }
 
-const settingsRow = z.object({ ai_hosted_processing_opt_in: z.boolean(), writing_style_profile: z.record(z.string(), z.unknown()) });
+const settingsRow = z.object({
+  ai_hosted_processing_opt_in: z.boolean(),
+  writing_style_profile: z.record(z.string(), z.unknown()),
+  ai_api_key_last4: z.string().nullable(),
+});
 
 export interface AiSettings {
   optIn: boolean;
   style: WritingStyle;
   spentTodayUsd: number;
   capUsd: number;
+  /** A key is available for this workspace: the user's own key or the site-wide key. */
   configured: boolean;
+  /** Last 4 characters of the user's own saved key, if any (never the ciphertext). */
+  ownKeyLast4: string | null;
+  /** This server can encrypt and store users' own keys (AI_KEY_ENCRYPTION_KEY is set). */
+  keyStorage: boolean;
+  /** The site has a site-wide ANTHROPIC_API_KEY. */
+  siteKey: boolean;
 }
 
 export async function getAiSettings(ctx: RequestContext, context: SupabaseServerContext = "server-component"): Promise<AiSettings> {
   const supabase = await db(context);
   const today = new Date().toISOString().slice(0, 10);
   const [s, u] = await Promise.all([
-    supabase.from("workspace_settings").select("ai_hosted_processing_opt_in, writing_style_profile").eq("workspace_id", ctx.workspaceId).single(),
+    supabase.from("workspace_settings").select("ai_hosted_processing_opt_in, writing_style_profile, ai_api_key_last4").eq("workspace_id", ctx.workspaceId).single(),
     supabase.from("ai_usage_daily").select("cost_micro_usd").eq("workspace_id", ctx.workspaceId).eq("day", today).maybeSingle(),
   ]);
   if (s.error || u.error) throw new StudioError("failed");
   const settings = settingsRow.parse(s.data);
   const style = writingStyleSchema.safeParse(settings.writing_style_profile.style ?? {});
   const env = getAiEnv();
+  const siteKey = Boolean(env.ANTHROPIC_API_KEY);
+  const ownKeyLast4 = settings.ai_api_key_last4;
   return {
     optIn: settings.ai_hosted_processing_opt_in,
     style: style.success ? style.data : {},
     spentTodayUsd: Number(u.data?.cost_micro_usd ?? 0) / 1_000_000,
     capUsd: env.AI_DAILY_COST_CAP_USD,
-    configured: Boolean(env.ANTHROPIC_API_KEY),
+    configured: Boolean(ownKeyLast4 || siteKey),
+    ownKeyLast4,
+    keyStorage: keyStorageConfigured(),
+    siteKey,
   };
 }
 

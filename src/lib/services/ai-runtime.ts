@@ -14,6 +14,7 @@ import { getAiEnv } from "@/lib/env/ai";
 import { log } from "@/lib/observability/log";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+import { getWorkspaceAiKey, AiKeyError } from "./ai-keys";
 import { getAiSettings, StudioError } from "./studio";
 
 /**
@@ -21,10 +22,26 @@ import { getAiSettings, StudioError } from "./studio";
  * consent to hosted processing, the per-workspace daily cost cap, a per-request token budget, and
  * usage recording (also for failed runs).
  */
-function providerFromEnv(): AiProvider {
+
+/**
+ * Picks the API key for this workspace's run: the user's own encrypted key if they saved one
+ * (billing goes to their Anthropic account), otherwise the site-wide key from the environment.
+ * A stored key that cannot be decrypted never falls back to the site key, so the site is not
+ * charged for a run the user meant to pay for.
+ */
+async function providerForWorkspace(ctx: RequestContext): Promise<AiProvider> {
+  let own;
+  try {
+    own = await getWorkspaceAiKey(ctx);
+  } catch (error) {
+    if (error instanceof AiKeyError) throw new StudioError("failed");
+    throw error;
+  }
+  if (own.status === "unreadable") throw new AiError("not_configured");
   const env = getAiEnv();
-  if (!env.ANTHROPIC_API_KEY) throw new AiError("not_configured");
-  return createAnthropicProvider({ apiKey: env.ANTHROPIC_API_KEY, model: env.AI_MODEL, baseURL: env.ANTHROPIC_BASE_URL });
+  const apiKey = own.status === "ok" ? own.apiKey : env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new AiError("not_configured");
+  return createAnthropicProvider({ apiKey, model: env.AI_MODEL, baseURL: env.ANTHROPIC_BASE_URL });
 }
 
 async function ensureAiAllowed(ctx: RequestContext): Promise<{ capUsd: number }> {
@@ -123,7 +140,7 @@ export async function withAi<T extends { metadata: ModelMetadata }>(
   options: WithAiOptions = {},
 ): Promise<T> {
   const { capUsd } = await ensureAiAllowed(ctx);
-  const provider = providerFromEnv();
+  const provider = await providerForWorkspace(ctx);
   const budgetTokens = DEFAULT_BUDGETS[workflow];
   const outputTokens = WORST_CASE_OUTPUT_TOKENS[workflow];
   const reserved = Math.min(100_000_000, costMicroUsd(getAiEnv().AI_MODEL, budgetTokens - outputTokens, outputTokens));

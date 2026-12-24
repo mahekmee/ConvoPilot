@@ -42,9 +42,10 @@ Summary:
    | `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL (public by design). |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Publishable/anon key (public by design; RLS enforces access). Never the secret/service-role key. |
    | `NEXT_PUBLIC_APP_URL` | yes in production | The public `https://` URL of the site; used for invitation and sign-in links. |
-   | `ANTHROPIC_API_KEY` | for AI features | Server-only secret. Leave unset and the UI says "AI isn't connected yet". |
+   | `ANTHROPIC_API_KEY` | no | Site-wide server-only key. Leave unset when users bring their own key in Settings. |
+   | `AI_KEY_ENCRYPTION_KEY` | no | Enables personal keys in Settings: 32 random bytes as base64 or 64 hex characters. Encrypts keys before storage; rotating it makes saved keys unreadable until re-entered. |
    | `AI_MODEL` | no | Defaults to `claude-opus-5-5`. |
-   | `AI_DAILY_COST_CAP_USD` | no | Per-workspace daily cap, default `1`. |
+   | `AI_DAILY_COST_CAP_USD` | no | Per-workspace daily cap, default `1` (applies to personal keys too). |
    | `LOG_LEVEL` | no | `info` by default. |
 
    Pick the Vercel function region closest to your Supabase project. AI actions may use up to a
@@ -100,8 +101,17 @@ npm run dev                          # http://localhost:3000
 - Only Anthropic is implemented today (`@anthropic-ai/sdk`, pinned). The internal `AiProvider`
   interface in `src/lib/ai/provider.ts` is the seam for adding other providers
   (`openai-compatible`, `ollama`, `gemini` are on the roadmap).
-- Without `ANTHROPIC_API_KEY`, everything except AI calls works; AI features show "AI isn't connected
-  yet".
+- Without either a site-wide `ANTHROPIC_API_KEY` or a user's own key, everything except AI calls
+  works; AI features show "AI isn't connected yet" (or "Add an Anthropic API key in Settings").
+- **Bring your own key (no shared subscription):** set `AI_KEY_ENCRYPTION_KEY` on the server
+  (generate: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`), then
+  each invited person opens **Settings → Your AI API key**, pastes their own Anthropic key and
+  saves it, and turns on **AI processing**. The key is encrypted in the app (AES-256-GCM) before
+  it is stored; only the last 4 characters are shown back. That workspace's AI runs use the
+  person's key and are billed by Anthropic directly to them, not to the site operator. The daily
+  cost cap still applies per workspace. Without `AI_KEY_ENCRYPTION_KEY`, the form explains that
+  personal key storage is not set up and only a site-wide `ANTHROPIC_API_KEY` can work. Rotating
+  `AI_KEY_ENCRYPTION_KEY` makes saved personal keys unreadable; users re-enter them.
 - Hosted AI processing is **opt-in per workspace** (`Settings → AI processing`). Until the user
   enables it, `withAi` refuses to send anything to the model provider.
 - Every AI run reserves its worst-case cost under a database lock against the daily cap
@@ -129,6 +139,10 @@ npm run dev                          # http://localhost:3000
 - For a fresh install, regenerate the one-shot script after pulling new migrations:
   `node scripts/ops/build-supabase-setup.mjs` (the generated file is committed and checked by a
   unit test).
+- For an **existing** database that applied migrations through `20261125000100`, run the committed
+  incremental upgrade instead — for example
+  [`docs/operations/supabase-upgrade-20261224.sql`](operations/supabase-upgrade-20261224.sql) for
+  Agent Desk and personal AI keys — in the SQL Editor, then rerun `supabase-check.sql`.
 - Redeploy on Vercel after pulling the new `main`.
 
 ## Privacy and compliance

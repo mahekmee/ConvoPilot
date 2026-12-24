@@ -56,7 +56,7 @@ async function Desk({ ctx }: { ctx: RequestContext }) {
   const spentTodayMicro = Math.round(ai.spentTodayUsd * 1_000_000);
   const capMicro = Math.round(ai.capUsd * 1_000_000);
   const aiNote = !ai.configured
-    ? "AI isn't connected yet"
+    ? "Add an Anthropic API key in Settings"
     : !ai.optIn
       ? "AI processing is off in Settings"
       : `of ${formatCost(capMicro)} daily cap`;

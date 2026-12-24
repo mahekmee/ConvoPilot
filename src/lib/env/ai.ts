@@ -11,7 +11,14 @@ import { createLazyEnv, optionalEnvString } from "./lazy-env";
  */
 export const aiEnvSchema = z.object({
   NODE_ENV: optionalEnvString(z.enum(["development", "test", "production"]).default("development")),
+  /** Site-wide Anthropic key. Optional: users can bring their own key in Settings instead. */
   ANTHROPIC_API_KEY: optionalEnvString(z.string().min(10).optional()),
+  /**
+   * Encrypts users' own API keys before they are stored (32 random bytes as base64 or 64 hex
+   * characters). Optional: without it, users cannot save their own key and only the site-wide
+   * ANTHROPIC_API_KEY above works. Never leaves the server.
+   */
+  AI_KEY_ENCRYPTION_KEY: optionalEnvString(z.string().min(32).max(200).optional()),
   /** Optional override, used only by end-to-end tests to point at a local mock server. */
   ANTHROPIC_BASE_URL: optionalEnvString(z.url({ protocol: /^https?$/ }).optional()),
   AI_MODEL: optionalEnvString(z.string().regex(/^claude-[a-z0-9-]+$/).default("claude-opus-5-5")),

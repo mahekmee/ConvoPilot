@@ -4,6 +4,38 @@ Session-by-session report of what was worked on. Newest first.
 
 ---
 
+## Session 30 — Bring-your-own AI key for 3 people (2026-12-24)
+
+- Owner asked for the next steps one by one (push, deploy, eval, next feature) so **3 people can
+  each bring their own Anthropic API key** — no shared subscription or shared site key.
+- **BYOK built:** new migration `20261224000100_workspace_ai_keys.sql` adds
+  `workspace_settings.ai_api_key_ciphertext` / `ai_api_key_last4` (paired-null constraint, owner-only
+  column update grant; no new table or function). `src/lib/ai/key-vault.ts` seals keys with
+  AES-256-GCM using `AI_KEY_ENCRYPTION_KEY` (32 bytes base64/hex; optional). `src/lib/services/ai-keys.ts`
+  saves/removes/reads the workspace key; `withAi` now prefers the user's own key over an optional
+  site-wide `ANTHROPIC_API_KEY`, fails closed if a saved key cannot be decrypted, and still applies
+  the per-workspace daily cost cap. Settings shows **Your AI API key** (save/replace/remove, last 4
+  only, never plaintext back), informs the user when no key is available, and the Agent Desk / AI
+  settings copy points to Settings instead of claiming only the operator can configure AI.
+- **Tests/config:** new `tests/unit/ai/key-vault.test.ts` and `tests/unit/validation/settings.test.ts`;
+  pgTAP `supabase/tests/86_workspace_ai_keys.test.sql` (plan 12; suite 85 has 22) → CI
+  `MIN_PGTAP_TESTS` raised 278 → 312; regenerated `docs/operations/supabase-setup.sql` (20
+  migrations) and added generated `docs/operations/supabase-upgrade-20261224.sql` for the existing
+  hosted project (guarded by `20261125000100` and the two new versions); `supabase-check.sql`
+  expects 20 setup steps and 18 tables. Docs updated: `.env.example`, `README.md`,
+  `docs/SELF_HOSTING.md`, `docs/DATABASE.md` §2.8, `CHANGELOG.md`.
+- **Verified locally:** `npm run lint`, `npm run typecheck`, targeted unit tests (key vault,
+  settings validation, env, Agent Desk, supabase setup/upgrade sync), `node scripts/ci/app-guards.mjs`
+  (115 files), manual ai-guards grep (0 forbidden references outside the decide service, 0 console
+  calls outside the logger).
+- **Not verified locally:** pgTAP suites 85/86, integration and e2e cannot run because Docker is not
+  running; `npm run eval` still needs an Anthropic API key (not set in this shell). Supabase CLI is
+  not logged in, so the hosted database upgrade must be run in the Supabase SQL Editor by the owner
+  before the new app build is deployed; Vercel CLI is logged in (`mahekimtiyaz7-9591`, project
+  `convopilot`) and will be updated after that.
+
+---
+
 ## Session 29 — Open-source readiness and Agent Desk v0 (2026-12-23)
 
 - Owner decisions: Apache 2.0 license; keep the **ConvoPilot** name; build **Agent Desk + MCP**

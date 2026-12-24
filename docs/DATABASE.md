@@ -145,6 +145,23 @@ Deviations from §5, decided as engineering defaults (owner may override):
   all rows cascade with the workspace. Tests: `supabase/tests/85_agent_runs.test.sql`; catalog
   allow-list in `00_catalog.test.sql`.
 
+### 2.8 Bring-your-own AI keys (migration `20261224000100_workspace_ai_keys.sql`)
+
+- `workspace_settings.ai_api_key_ciphertext` (nullable; 40–2000 chars) and
+  `workspace_settings.ai_api_key_last4` (nullable; exactly 4 `[A-Za-z0-9_-]` chars): a user's own
+  Anthropic API key, encrypted in the app with AES-256-GCM before it reaches Postgres
+  (`src/lib/ai/key-vault.ts`, key from server env `AI_KEY_ENCRYPTION_KEY`). The plaintext key is
+  never stored, logged or sent back to the browser; Settings shows only the last 4 characters.
+  Constraint `workspace_settings_ai_key_pair` requires both columns to be null or both set.
+- RLS: the existing `workspace_settings` policies apply (members select, owner updates).
+  `grant update (ai_api_key_ciphertext, ai_api_key_last4)` lets the owner edit only these columns
+  through the app; `anon` has no access. The columns disappear with the workspace row.
+- Key selection in `withAi`: the workspace's own key if saved (even if unreadable after an
+  `AI_KEY_ENCRYPTION_KEY` rotation, in which case the run fails rather than falling back), else
+  the site-wide `ANTHROPIC_API_KEY`, else `not_configured`. The per-workspace daily cost cap still
+  applies. Tests: `supabase/tests/86_workspace_ai_keys.test.sql`; pgTAP plans 22 + 12 in suites 85
+  and 86 (CI minimum 312).
+
 Changes from earlier drafts (justified):
 
 - `users.workspace_id` replaced by `profiles` + `workspace_members` (membership, roles, invited users).

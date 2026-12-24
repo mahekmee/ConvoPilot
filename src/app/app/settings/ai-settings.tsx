@@ -17,7 +17,7 @@ export function AiConsentToggle({ optIn, configured }: { optIn: boolean; configu
       <p className="mt-1 text-sm leading-relaxed text-ink-700">
         When on, the conversations you choose to analyse or reply to are sent to Anthropic (Claude) for processing, only when you press Analyse or Draft. Turning it off stops all AI processing; your conversations stay saved.
       </p>
-      {!configured && <p className="mt-2 text-sm text-warning">AI isn&apos;t connected yet on this site.</p>}
+      {!configured && <p className="mt-2 text-sm text-warning">AI isn&apos;t connected yet. Add your own Anthropic API key above, or ask the operator.</p>}
       <p className="mt-4 flex items-center gap-3 text-sm">
         <span className={`rounded-full px-2.5 py-0.5 font-mono text-xs ${optIn ? "bg-success-50 text-success" : "bg-ink-100 text-ink-700"}`}>{optIn ? "On" : "Off"}</span>
         <button

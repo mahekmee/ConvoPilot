@@ -24,11 +24,27 @@ All notable changes to ConvoPilot are documented here. The format follows
   templates, `ROADMAP.md`, this changelog.
 - **Documentation:** `docs/SELF_HOSTING.md`, `docs/POSITIONING.md` (landscape research and
   positioning recommendation), `docs/AGENT_DESK.md` (v0 design and MCP roadmap).
+- **Bring-your-own Anthropic API key** (`Settings -> Your AI API key`): each workspace owner can
+  save their own key. It is encrypted in the app with AES-256-GCM before storage (server secret
+  `AI_KEY_ENCRYPTION_KEY`, optional), only the last 4 characters are shown, and `withAi` prefers
+  the workspace's own key over the optional site-wide `ANTHROPIC_API_KEY` (billing goes to the
+  user's Anthropic account). An unreadable saved key fails closed instead of falling back to the
+  site key. The per-workspace daily cost cap still applies.
+- New migration `20261224000100_workspace_ai_keys.sql` (two encrypted-key columns on
+  `workspace_settings`, paired-null constraint, owner-only update grant), pgTAP suite
+  `supabase/tests/86_workspace_ai_keys.test.sql` (12 tests), unit tests for the key vault and key
+  validation, and `tests/unit/ops/supabase-setup.test.ts` coverage for the incremental upgrade.
 
 ### Changed
 
-- `docs/DATABASE.md` documents `agent_runs` and `record_agent_run`.
-- `docs/operations/supabase-setup.sql` regenerated with the new migration.
+- `docs/DATABASE.md` documents `agent_runs` and `record_agent_run`, and the personal-key columns
+  (§2.7–§2.8).
+- `docs/operations/supabase-setup.sql` regenerated with the new migrations (20 total);
+  `docs/operations/supabase-check.sql` now expects 20 setup steps and 18 tables.
+- New `docs/operations/supabase-upgrade-20261224.sql` (generated): incremental one-transaction
+  upgrade for existing projects that applied migrations through `20261125000100`.
+- `.env.example`, `docs/SELF_HOSTING.md` and `README.md` document `AI_KEY_ENCRYPTION_KEY` and the
+  bring-your-own-key flow; CI pgTAP minimum raised from 278 to 312 tests.
 - Scrubbed internal-only references from `CLAUDE.md`, `docs/PRD.md` and the launch playbook link;
   `docs/OPENCODE_PROMPTS.md` marked as historical.
 

@@ -3,13 +3,13 @@
 -- Read-only. The result contains no data or secrets, so you can send a screenshot of it to Claude.
 with checks(n, name, ok) as (
   values
-  (1, 'All 18 setup steps are recorded',
-     (select count(*) = 18 from supabase_migrations.schema_migrations)),
+  (1, 'All 20 setup steps are recorded',
+     (select count(*) = 20 from supabase_migrations.schema_migrations)),
   (2, 'Every table in the API (public schema) has row-level security on',
      not exists (select 1 from pg_class c join pg_namespace s on s.oid = c.relnamespace
                  where s.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity)),
-  (3, 'The public schema has the 17 expected tables',
-     (select count(*) = 17 from pg_class c join pg_namespace s on s.oid = c.relnamespace
+  (3, 'The public schema has the 18 expected tables',
+     (select count(*) = 18 from pg_class c join pg_namespace s on s.oid = c.relnamespace
       where s.nspname = 'public' and c.relkind = 'r')),
   (4, 'Visitors (anon) cannot read any table',
      not exists (select 1 from information_schema.role_table_grants

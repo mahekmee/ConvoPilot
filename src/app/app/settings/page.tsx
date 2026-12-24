@@ -12,6 +12,7 @@ import { getAiSettings } from "@/lib/services/studio";
 import { LoadingState, ProtectedPage } from "../protected-page";
 
 import { AccountDataSection } from "./account-section";
+import { AiKeySection } from "./ai-key-settings";
 import { AiConsentToggle, StyleForm } from "./ai-settings";
 import { ChatNamesSection, RecentlyDeletedSection, TimeZoneSection } from "./data-sections";
 
@@ -19,6 +20,7 @@ async function AiSettingsSection({ ctx }: { ctx: RequestContext }) {
   const settings = await getAiSettings(ctx);
   return (
     <>
+      <AiKeySection ownKeyLast4={settings.ownKeyLast4} keyStorage={settings.keyStorage} siteKey={settings.siteKey} />
       <AiConsentToggle optIn={settings.optIn} configured={settings.configured} />
       <StyleForm style={settings.style} />
     </>

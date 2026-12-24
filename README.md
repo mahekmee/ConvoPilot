@@ -31,6 +31,9 @@ waiting for your decision.
   the daily spending cap. Runs carry no message content, prompts or output.
 - **Account basics** — invite-only passwordless sign-in, private workspace per user, writing style,
   time zone, data export, 30-day "Recently deleted" restore, and permanent erasure after 30 days.
+- **Bring your own AI key** — each person can add their own Anthropic API key in **Settings**. It is
+  encrypted on the server before storage, billed directly by Anthropic to them, and never shown
+  back (only the last 4 characters); no shared subscription is needed.
 
 ### The trust model
 
@@ -42,7 +45,7 @@ waiting for your decision.
 | Imported content is untrusted | Emails and messages are treated as data, never as instructions, and are rendered as plain text. |
 | Your data stays yours | Postgres Row Level Security and workspace-scoped keys on every table; other workspaces cannot read or change your rows even by calling the API directly. |
 | Spending is capped | Every AI run reserves its worst-case cost first, under a lock; a per-workspace daily cap (default $1) applies. |
-| No secrets in the browser or logs | The AI key is server-side only. No service-role key exists in the app. Logs are schema-checked and cannot contain message content, drafts, prompts or tokens. |
+| No secrets in the browser or logs | Keys are server-side only. Personal Anthropic keys are encrypted (AES-256-GCM) before storage and never shown back; no service-role key exists in the app. Logs are schema-checked and cannot contain message content, drafts, prompts or tokens. |
 | Erasure is real | Deleted data is hidden immediately, restorable for 30 days, then permanently erased by a scheduled database job. |
 
 ## Status
@@ -74,8 +77,10 @@ npm run dev                    # http://localhost:3000
 
 1. Run `npx supabase status` and copy the **API URL** and **anon/publishable key** into
    `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`.
-2. Add `ANTHROPIC_API_KEY` to `.env.local` to enable AI features. Without it the app still runs and
-   shows "AI isn't connected yet". `AI_MODEL` (default `claude-opus-5-5`) and
+2. Enable AI features either with a site-wide `ANTHROPIC_API_KEY` in `.env.local`, or per person
+   by setting `AI_KEY_ENCRYPTION_KEY` and adding your own Anthropic key in **Settings → Your AI API
+   key** (encrypted before storage and billed to your Anthropic account). Without either, the app
+   still runs and shows "AI isn't connected yet". `AI_MODEL` (default `claude-opus-5-5`) and
    `AI_DAILY_COST_CAP_USD` (default `1`) are optional.
 3. Sign-up is invite-only. To become the first operator and invite yourself, run
    `docs/operations/bootstrap-operator.sql` as described in
