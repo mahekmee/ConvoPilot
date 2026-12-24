@@ -26,21 +26,32 @@ Session-by-session report of what was worked on. Newest first.
   `docs/SELF_HOSTING.md`, `docs/DATABASE.md` §2.8, `CHANGELOG.md`.
 - **Verified locally:** `npm run lint`, `npm run typecheck`, targeted unit tests (key vault,
   settings validation, env, Agent Desk, supabase setup/upgrade sync), `node scripts/ci/app-guards.mjs`
-  (115 files), manual ai-guards grep (0 forbidden references outside the decide service, 0 console
+  (116 files), manual ai-guards grep (0 forbidden references outside the decide service, 0 console
   calls outside the logger).
+- **Not verified locally:** pgTAP suites 85/86, integration and e2e could not run because Docker
+  is not running; those ran in CI instead. The first CI run failed because suite 86 declared
+  `plan(12)` while running 13 assertions — fixed to `plan(13)` in `35a4308`; CI then passed on
+  `9f90488` and again on `f16aa38`. `npm run eval` needs an Anthropic key (not set in this shell;
+  the real-model test is skipped, so no live-model result exists yet).
 - **Deploy-safe fallback before the database upgrade:** when the new key columns/table are not
   present yet, `getAiSettings` uses the legacy settings select and reports `keyStorage: false`;
   `agent-desk` shows an empty run feed; key reads/writes treat the missing column as not
   configured/unavailable. Other errors are unchanged. Unit-tested in
   `tests/unit/supabase/schema-compat.test.ts`; lint, typecheck, targeted tests, guards and build
   passed again before the production deploy.
-- **Not verified locally:** pgTAP suites 85/86, integration and e2e cannot run because Docker is not
-  running; first CI run failed because suite 86 declared `plan(12)` but ran 13 assertions — fixed
-  to `plan(13)` and CI minimum 313, then pushed again. `npm run eval` still needs an Anthropic API
-  key (not set in this shell; it skips the real-model test). Supabase CLI is
-  not logged in, so the hosted database upgrade must be run in the Supabase SQL Editor by the owner
-  before the new app build is deployed; Vercel CLI is logged in (`mahekimtiyaz7-9591`, project
-  `convopilot`) and will be updated after that.
+- **Not checked at deploy time:** the hosted Supabase database upgrade
+  (`docs/operations/supabase-upgrade-20261224.sql`) could not be applied from here (Supabase CLI
+  has no access token; the production env values pulled as placeholders). Until the owner runs it,
+  the schema-tolerant fallback keeps the live site working but hides the personal-key form and
+  shows an empty Agent Desk run feed. Once applied, both work without a redeploy.
+- **Deployment:** `vercel --prod --yes` from `main` at `f16aa38` succeeded (deployment
+  `convopilot-ffvng7sdp-madam-m-s-projects.vercel.app`, production alias
+  `https://convopilot-three.vercel.app`). The Vercel project was not Git-connected, so deploys are
+  manual via the CLI for now. Production env now also has `NEXT_PUBLIC_APP_URL` and a generated,
+  sensitive `AI_KEY_ENCRYPTION_KEY`; `ANTHROPIC_API_KEY` is deliberately unset for BYOK.
+  Verified live: `/api/health` 200 `{"status":"ok"}`, `/`, `/login`, `/privacy` and `/robots.txt`
+  return 200; `/app/settings` and `/app/agent-desk` redirect 303 to `/login`. CI on `9f90488` and
+  `f16aa38` passed.
 
 ---
 

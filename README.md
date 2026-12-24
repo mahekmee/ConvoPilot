@@ -11,9 +11,11 @@ ConvoPilot puts a human in control of every AI action. The assistant reads and p
 approve. Its **Agent Desk** shows exactly what each AI run did, what it cost, and every proposal
 waiting for your decision.
 
-> **Project status (December 2026):** v0.1 is feature-complete and verified locally with a
-> deterministic mock model. It is **not yet verified against a live model or deployed as a hosted
-> service**; those are the next gates. See [Status](#status) and [ROADMAP.md](ROADMAP.md).
+> **Project status (December 2026):** v0.1 is deployed at
+> [convopilot-three.vercel.app](https://convopilot-three.vercel.app) (Supabase Cloud + Vercel,
+> invite-only) and verified with a deterministic mock model, locally and in CI (unit, pgTAP,
+> Auth/RLS integration, Playwright e2e). It is **not yet verified against a live model**; the
+> real-model evaluation is the next gate. See [Status](#status) and [ROADMAP.md](ROADMAP.md).
 
 ## What it does
 
@@ -50,8 +52,11 @@ waiting for your decision.
 
 ## Status
 
-- **Built and tested locally** with a mock Anthropic API: lint, typecheck, unit tests, pgTAP
-  database tests, Auth/RLS integration tests, Playwright end-to-end tests and build.
+- **Built and tested** with a mock Anthropic API: lint, typecheck, unit tests, pgTAP database
+  tests, Auth/RLS integration tests, Playwright end-to-end tests and build — locally and in CI.
+- **Hosted:** [convopilot-three.vercel.app](https://convopilot-three.vercel.app) on Supabase Cloud
+  + Vercel (invite-only; each person brings their own Anthropic key in Settings). See
+  [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) to run your own.
 - **Not yet verified with a real model:** the evaluation harness exists (`npm run eval`) but has
   only been run against the mock. AI output quality is therefore unmeasured on live models.
 - **AI providers:** Anthropic Claude is the only adapter implemented today (behind the internal
@@ -59,8 +64,8 @@ waiting for your decision.
   planned.
 - **Intake:** manual paste and file upload (including WhatsApp exports). Gmail/Calendar sync and a
   daily briefing are planned, not built.
-- **Hosting:** no hosted instance yet. [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) explains how to
-  run your own on Supabase Cloud + Vercel or locally.
+- **Run it yourself:** [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) explains how to run your own
+  copy on Supabase Cloud + Vercel or locally.
 
 ## Quickstart (local)
 
