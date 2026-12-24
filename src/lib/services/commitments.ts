@@ -158,8 +158,11 @@ const storeResult = z.object({
 /** Finds commitments with the AI and stores them as proposals. Nothing is confirmed here. */
 export async function extractConversationCommitments(ctx: RequestContext, conversationId: string): Promise<ExtractSummary> {
   const detail = await getConversation(ctx, conversationId, "server-action");
-  const result = await withAi(ctx, "extractCommitments", (provider, budget) =>
-    extractCommitments(provider, { subject: detail.conversation.subject, messages: latestForAi(detail.messages), owner: ownerOf(ctx, detail) }, budget),
+  const result = await withAi(
+    ctx,
+    "extractCommitments",
+    (provider, budget) => extractCommitments(provider, { subject: detail.conversation.subject, messages: latestForAi(detail.messages), owner: ownerOf(ctx, detail) }, budget),
+    { conversationId },
   );
   if (result.proposals.length === 0) return { created: 0, tasks: 0, duplicates: 0, unsupported: result.droppedUnsupported };
   const supabase = await db("server-action");

@@ -37,6 +37,7 @@ test.describe("sign-in and protected app", () => {
       ["Contacts", "Contacts"],
       ["Conversations", "Conversations"],
       ["Tasks", "Tasks"],
+      ["Agent Desk", "Agent Desk"],
       ["Settings", "Settings"],
       ["Dashboard", "Dashboard"],
     ] as const) {

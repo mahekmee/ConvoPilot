@@ -212,8 +212,11 @@ export const ownerOf = (ctx: RequestContext, detail: Pick<ConversationDetail, "c
 
 export async function analyzeConversation(ctx: RequestContext, conversationId: string): Promise<void> {
   const detail = await getConversation(ctx, conversationId, "server-action");
-  const result = await withAi(ctx, "analyzeThread", (provider, budget) =>
-    analyzeThread(provider, { subject: detail.conversation.subject, messages: latestForAi(detail.messages), owner: ownerOf(ctx, detail) }, budget),
+  const result = await withAi(
+    ctx,
+    "analyzeThread",
+    (provider, budget) => analyzeThread(provider, { subject: detail.conversation.subject, messages: latestForAi(detail.messages), owner: ownerOf(ctx, detail) }, budget),
+    { conversationId },
   );
   const points = [result.analysis.intent, ...result.analysis.mainPoints, result.analysis.expectedResponse, ...result.analysis.risks].filter((p) => p !== null);
   const unique = new Map<string, { message_id: string; quote: string | null }>();
@@ -236,8 +239,11 @@ export async function analyzeConversation(ctx: RequestContext, conversationId: s
 
 export async function createDraft(ctx: RequestContext, conversationId: string, options: DraftOptions): Promise<string> {
   const [detail, settings] = await Promise.all([getConversation(ctx, conversationId, "server-action"), getAiSettings(ctx, "server-action")]);
-  const result = await withAi(ctx, "draftReply", (provider, budget) =>
-    draftReply(provider, { subject: detail.conversation.subject, messages: latestForAi(detail.messages), owner: ownerOf(ctx, detail), style: settings.style, options }, budget),
+  const result = await withAi(
+    ctx,
+    "draftReply",
+    (provider, budget) => draftReply(provider, { subject: detail.conversation.subject, messages: latestForAi(detail.messages), owner: ownerOf(ctx, detail), style: settings.style, options }, budget),
+    { conversationId },
   );
   const supabase = await db("server-action");
   const { data, error } = await supabase.rpc("save_ai_draft", {

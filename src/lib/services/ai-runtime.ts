@@ -65,11 +65,63 @@ async function recordUsage(ctx: RequestContext, model: string, inputTokens: numb
   if (error) throw new StudioError("failed");
 }
 
+export interface WithAiOptions {
+  /** The conversation the run works on, so the Agent Desk can link the run to it. */
+  conversationId?: string | null;
+}
+
+/**
+ * Records one finished run for the Agent Desk (docs/AGENT_DESK.md). Best effort: a logging
+ * failure must never turn a completed user action into an error, so it is logged and ignored.
+ */
+async function recordRun(
+  ctx: RequestContext,
+  input: {
+    workflow: AiWorkflow;
+    status: "succeeded" | "failed";
+    errorCode: string | null;
+    model: string | null;
+    durationMs: number;
+    inputTokens: number;
+    outputTokens: number;
+    costMicroUsd: number;
+    conversationId: string | null;
+  },
+): Promise<void> {
+  try {
+    const supabase = await createSupabaseServerClient("server-action");
+    const { data, error } = await supabase.rpc("record_agent_run", {
+      p_workspace_id: ctx.workspaceId,
+      p_agent: "convopilot",
+      p_workflow: input.workflow,
+      p_status: input.status,
+      p_error_code: input.errorCode,
+      p_model: input.model,
+      p_duration_ms: Math.min(3_600_000, Math.max(0, Math.round(input.durationMs))),
+      p_input_tokens: Math.min(100_000_000, Math.max(0, Math.round(input.inputTokens))),
+      p_output_tokens: Math.min(100_000_000, Math.max(0, Math.round(input.outputTokens))),
+      p_cost_micro_usd: Math.min(100_000_000, Math.max(0, Math.round(input.costMicroUsd))),
+      p_conversation_id: input.conversationId ?? null,
+    });
+    if (error) throw error;
+    const result = z.object({ status: z.enum(["ok", "not_found", "invalid"]) }).parse(data);
+    if (result.status !== "ok") log("warn", { event: "action.failed", kind: "agent_run", code: "record_failed" });
+  } catch {
+    log("warn", { event: "action.failed", kind: "agent_run", code: "record_failed" });
+  }
+}
+
 /**
  * Runs a workflow under the consent check, daily cap, per-request budget and an overall deadline
- * (below the page's maxDuration, so the reservation is always settled), always recording spend.
+ * (below the page's maxDuration, so the reservation is always settled), always recording spend
+ * and a content-free Agent Desk entry.
  */
-export async function withAi<T extends { metadata: ModelMetadata }>(ctx: RequestContext, workflow: AiWorkflow, run: (provider: AiProvider, budget: TokenBudget) => Promise<T>): Promise<T> {
+export async function withAi<T extends { metadata: ModelMetadata }>(
+  ctx: RequestContext,
+  workflow: AiWorkflow,
+  run: (provider: AiProvider, budget: TokenBudget) => Promise<T>,
+  options: WithAiOptions = {},
+): Promise<T> {
   const { capUsd } = await ensureAiAllowed(ctx);
   const provider = providerFromEnv();
   const budgetTokens = DEFAULT_BUDGETS[workflow];
@@ -78,20 +130,47 @@ export async function withAi<T extends { metadata: ModelMetadata }>(ctx: Request
   const reservationId = await reserve(ctx, reserved, capUsd);
   const budget = new TokenBudget(budgetTokens);
   const started = Date.now();
+  const conversationId = options.conversationId ?? null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new AiError("timeout")), AI_ACTION_DEADLINE_MS);
   });
   try {
     const result = await Promise.race([run(provider, budget), deadline]);
-    await recordUsage(ctx, result.metadata.model, result.metadata.usage.inputTokens, result.metadata.usage.outputTokens, reservationId);
-    log("info", { event: "ai.completed", workflow, durationMs: Date.now() - started, inputTokens: result.metadata.usage.inputTokens, outputTokens: result.metadata.usage.outputTokens });
+    const { model, usage } = result.metadata;
+    const cost = costMicroUsd(model, usage.inputTokens, usage.outputTokens);
+    await recordUsage(ctx, model, usage.inputTokens, usage.outputTokens, reservationId);
+    await recordRun(ctx, {
+      workflow,
+      status: "succeeded",
+      errorCode: null,
+      model,
+      durationMs: Date.now() - started,
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+      costMicroUsd: cost,
+      conversationId,
+    });
+    log("info", { event: "ai.completed", workflow, durationMs: Date.now() - started, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens });
     return result;
   } catch (error) {
     // Failed runs still cost money: record what was spent, priced conservatively as output tokens,
     // and always release the reservation.
-    await recordUsage(ctx, getAiEnv().AI_MODEL, 0, budget.spent, reservationId).catch(() => undefined);
-    log("warn", { event: "ai.failed", workflow, code: error instanceof AiError ? error.code : "unexpected", durationMs: Date.now() - started });
+    const model = getAiEnv().AI_MODEL;
+    const code = error instanceof AiError ? error.code : "unexpected";
+    await recordUsage(ctx, model, 0, budget.spent, reservationId).catch(() => undefined);
+    await recordRun(ctx, {
+      workflow,
+      status: "failed",
+      errorCode: code,
+      model,
+      durationMs: Date.now() - started,
+      inputTokens: 0,
+      outputTokens: budget.spent,
+      costMicroUsd: costMicroUsd(model, 0, budget.spent),
+      conversationId,
+    });
+    log("warn", { event: "ai.failed", workflow, code, durationMs: Date.now() - started });
     throw error;
   } finally {
     clearTimeout(timer);

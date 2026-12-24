@@ -1,8 +1,10 @@
 # ConvoPilot — Database Design
 
-Version: 0.6 · Status: Specification for review (M1.3 migrations implemented locally; security remediation applied 2026-11-16) · Engine: Supabase PostgreSQL (+ pgvector later) · Last revised: 2026-11-16
+Version: 0.7 · Status: Implemented locally (M1–M5 + hardening; security remediation 2026-11-16; Agent Desk 2026-12-23) · Engine: Supabase PostgreSQL (+ pgvector later) · Last revised: 2026-12-23
 
-This document specifies the intended schema. No SQL migrations exist yet. Column lists are specifications, not final DDL; exact types are fixed in the first migration and reviewed then. Statements marked **[Validate locally]** describe Supabase/PostgreSQL behaviour that must be proven by tests on the local Supabase stack before M1.3 is accepted.
+This document specifies the schema as implemented in `supabase/migrations/`. Sections §2.7 and the notes
+after §11 record additions made after the original design draft. Statements marked **[Validate locally]**
+describe Supabase/PostgreSQL behaviour that must be proven by tests on the local Supabase stack.
 
 Approved owner decisions reflected here (2026-11-16): private workspaces only (no shared workspaces in the MVP); invite-only sign-up; only a platform operator may invite; email magic link / OTP login; hosted Supabase project for manual development, local Supabase (Docker) for automated tests, separate production environment.
 
@@ -119,6 +121,29 @@ Deviations from §5, decided as engineering defaults (owner may override):
 - `workspace_settings.chat_names` (text[], up to 5 names of 1–100 characters, no control
   characters; plain CHECK expression): the names the user appears under in chat exports; messages
   without an email from those names count as sent by the user (`docs/WHATSAPP.md` §1).
+
+### 2.7 Agent Desk (migration `20261223000100_agent_runs.sql`)
+
+- `public.agent_runs` — one content-free row per finished AI run, scoped to a workspace:
+  `id`, `workspace_id`, `agent` (default `'convopilot'`, validated slug `^[a-z0-9][a-z0-9._-]{0,39}$`),
+  `workflow` (`analyzeThread` | `draftReply` | `extractCommitments` | `proposeMemories` |
+  `askHistory`), `status` (`succeeded` | `failed`), `error_code` (required exactly when
+  `status = 'failed'`; `^[a-z_]{1,40}$`), `model` (nullable, 1–100 chars), `duration_ms` (0–3,600,000),
+  `input_tokens` / `output_tokens` (0–100,000,000), `cost_micro_usd` (0–100,000,000),
+  `conversation_id` (nullable; composite FK `(workspace_id, conversation_id)` →
+  `conversations` `on delete cascade`), `created_at`. Index on `(workspace_id, created_at desc)`.
+- RLS: `select` policy for `authenticated` members; `revoke all` then `grant select` only — no
+  direct INSERT/UPDATE/DELETE for `anon` or `authenticated` (§4.4).
+- `public.record_agent_run(p_workspace_id, p_workflow, p_status, p_error_code, p_model,
+  p_duration_ms, p_input_tokens, p_output_tokens, p_cost_micro_usd, p_conversation_id default null,
+  p_agent default 'convopilot')` — `security definer`, `search_path = ''`, EXECUTE for
+  `authenticated` only. Checks membership (`not_found` otherwise), validates every argument and the
+  status/error-code pairing, requires `p_conversation_id` to name a non-deleted conversation in the
+  same workspace (`invalid` otherwise), inserts one row and returns
+  `{status: 'ok'|'not_found'|'invalid', id?}`. The table holds no message content, prompts, drafts
+  or model output; linked rows are erased when the conversation is permanently purged (§8.3), and
+  all rows cascade with the workspace. Tests: `supabase/tests/85_agent_runs.test.sql`; catalog
+  allow-list in `00_catalog.test.sql`.
 
 Changes from earlier drafts (justified):
 
