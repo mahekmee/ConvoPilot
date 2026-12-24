@@ -74,7 +74,12 @@ the first operator) and §5 (Vercel).
 
 For maintainers: `supabase-setup.sql` is generated from `supabase/migrations` by
 `node scripts/ops/build-supabase-setup.mjs`; a unit test fails if it is out of date. Tested by
-applying it to an empty local Supabase database and running the full pgTAP suite (278 tests)
+applying it to an empty local Supabase database and running the full pgTAP suite (278 tests at the time)
 and `supabase-check.sql` against the result (2026-12-06). Later migrations are applied with the
 Supabase CLI or the SQL Editor; the script records what it applied in
 `supabase_migrations.schema_migrations`, so the CLI skips those.
+
+If the project already ran an earlier setup, do **not** rerun `supabase-setup.sql` (it refuses a
+non-empty project). Run the committed incremental upgrade for the newer migrations instead — for
+example `docs/operations/supabase-upgrade-20261224.sql` for Agent Desk and personal AI keys — then
+rerun `supabase-check.sql`.
