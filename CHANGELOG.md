@@ -45,6 +45,9 @@ All notable changes to ConvoPilot are documented here. The format follows
   upgrade for existing projects that applied migrations through `20261125000100`.
 - `.env.example`, `docs/SELF_HOSTING.md` and `README.md` document `AI_KEY_ENCRYPTION_KEY` and the
   bring-your-own-key flow; CI pgTAP minimum raised from 278 to 313 tests.
+- Deploy safety: until the 2026-12-24 database upgrade is applied, Settings and Agent Desk
+  degrade gracefully (personal-key form hidden, empty run feed) instead of failing, via
+  `src/lib/supabase/schema-compat.ts`.
 - Scrubbed internal-only references from `CLAUDE.md`, `docs/PRD.md` and the launch playbook link;
   `docs/OPENCODE_PROMPTS.md` marked as historical.
 

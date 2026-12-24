@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { RequestContext } from "@/lib/auth/context";
 import { openApiKey, sealApiKey } from "@/lib/ai/key-vault";
 import { log } from "@/lib/observability/log";
+import { isMissingColumn } from "@/lib/supabase/schema-compat";
 import { createSupabaseServerClient, type SupabaseServerContext } from "@/lib/supabase/server";
 
 /**
@@ -31,6 +32,7 @@ export async function saveWorkspaceAiKey(ctx: RequestContext, apiKey: string): P
     .update({ ai_api_key_ciphertext: sealed.ciphertext, ai_api_key_last4: sealed.last4 })
     .eq("workspace_id", ctx.workspaceId)
     .select("workspace_id");
+  if (error && isMissingColumn(error)) throw new AiKeyError("storage_unavailable");
   if (error || !data?.length) throw new AiKeyError("failed");
   return { last4: sealed.last4 };
 }
@@ -43,6 +45,7 @@ export async function removeWorkspaceAiKey(ctx: RequestContext): Promise<void> {
     .update({ ai_api_key_ciphertext: null, ai_api_key_last4: null })
     .eq("workspace_id", ctx.workspaceId)
     .select("workspace_id");
+  if (error && isMissingColumn(error)) throw new AiKeyError("storage_unavailable");
   if (error || !data?.length) throw new AiKeyError("failed");
 }
 
@@ -66,6 +69,7 @@ export async function getWorkspaceAiKey(
     .select("ai_api_key_ciphertext")
     .eq("workspace_id", ctx.workspaceId)
     .single();
+  if (error && isMissingColumn(error)) return { status: "none" };
   if (error) throw new AiKeyError("failed");
   const { ai_api_key_ciphertext: ciphertext } = z
     .object({ ai_api_key_ciphertext: z.string().nullable() })

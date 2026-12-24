@@ -107,7 +107,8 @@ export function AiKeySection({
         </>
       ) : (
         <p className="mt-3 text-xs text-ink-500">
-          Personal key storage isn&apos;t set up on this site yet (the operator needs to set AI_KEY_ENCRYPTION_KEY).
+          Personal key storage isn&apos;t set up on this site yet (the operator needs to set
+          AI_KEY_ENCRYPTION_KEY and apply the latest database upgrade).
           {siteKey ? "" : " The site has no shared key either, so AI features stay off until then."}
         </p>
       )}

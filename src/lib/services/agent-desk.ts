@@ -3,6 +3,7 @@ import "server-only";
 import { z } from "zod";
 
 import type { RequestContext } from "@/lib/auth/context";
+import { isMissingRelation } from "@/lib/supabase/schema-compat";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import { StudioError } from "./studio";
@@ -106,6 +107,8 @@ export async function listAgentRuns(ctx: RequestContext, limit = 50): Promise<Ag
     .eq("workspace_id", ctx.workspaceId)
     .order("created_at", { ascending: false })
     .limit(Math.min(Math.max(limit, 1), 100));
+  // Before the Agent Desk migration is applied, show an empty feed instead of failing the page.
+  if (error && isMissingRelation(error)) return [];
   if (error) throw new StudioError("failed");
   return z
     .array(runRow)

@@ -11,7 +11,7 @@ const INVALID_KEY = "That doesn't look like an Anthropic API key. It starts with
 
 function keyMessage(error: unknown): string {
   if (error instanceof AiKeyError && error.code === "storage_unavailable") {
-    return "Personal API keys can't be saved on this site yet. Ask the operator to set AI_KEY_ENCRYPTION_KEY.";
+    return "Personal API keys can't be saved on this site yet. Ask the operator to finish the server setup (AI_KEY_ENCRYPTION_KEY and the latest database upgrade).";
   }
   return "Your API key could not be saved. Please try again.";
 }

@@ -11,6 +11,7 @@ import { latestForAi } from "@/lib/ai/limits";
 import { parseFile, parsePastedText, type ParseError, type ParsedThread } from "@/lib/conversations/parse";
 import { wallTimeToUtc } from "@/lib/conversations/whatsapp";
 import { getAiEnv } from "@/lib/env/ai";
+import { isMissingColumn } from "@/lib/supabase/schema-compat";
 import { createSupabaseServerClient, type SupabaseServerContext } from "@/lib/supabase/server";
 import { writingStyleSchema } from "@/lib/validation/studio";
 
@@ -126,6 +127,11 @@ const settingsRow = z.object({
   ai_api_key_last4: z.string().nullable(),
 });
 
+const legacySettingsRow = z.object({
+  ai_hosted_processing_opt_in: z.boolean(),
+  writing_style_profile: z.record(z.string(), z.unknown()),
+});
+
 export interface AiSettings {
   optIn: boolean;
   style: WritingStyle;
@@ -148,12 +154,29 @@ export async function getAiSettings(ctx: RequestContext, context: SupabaseServer
     supabase.from("workspace_settings").select("ai_hosted_processing_opt_in, writing_style_profile, ai_api_key_last4").eq("workspace_id", ctx.workspaceId).single(),
     supabase.from("ai_usage_daily").select("cost_micro_usd").eq("workspace_id", ctx.workspaceId).eq("day", today).maybeSingle(),
   ]);
-  if (s.error || u.error) throw new StudioError("failed");
-  const settings = settingsRow.parse(s.data);
+  if (u.error) throw new StudioError("failed");
+  let ownKeyLast4: string | null = null;
+  let keySchemaReady = true;
+  let settings: z.infer<typeof legacySettingsRow>;
+  if (s.error) {
+    // Before the personal-key migration is applied, keep the page working without the new column.
+    if (!isMissingColumn(s.error)) throw new StudioError("failed");
+    const legacy = await supabase
+      .from("workspace_settings")
+      .select("ai_hosted_processing_opt_in, writing_style_profile")
+      .eq("workspace_id", ctx.workspaceId)
+      .single();
+    if (legacy.error) throw new StudioError("failed");
+    settings = legacySettingsRow.parse(legacy.data);
+    keySchemaReady = false;
+  } else {
+    const parsed = settingsRow.parse(s.data);
+    settings = parsed;
+    ownKeyLast4 = parsed.ai_api_key_last4;
+  }
   const style = writingStyleSchema.safeParse(settings.writing_style_profile.style ?? {});
   const env = getAiEnv();
   const siteKey = Boolean(env.ANTHROPIC_API_KEY);
-  const ownKeyLast4 = settings.ai_api_key_last4;
   return {
     optIn: settings.ai_hosted_processing_opt_in,
     style: style.success ? style.data : {},
@@ -161,7 +184,7 @@ export async function getAiSettings(ctx: RequestContext, context: SupabaseServer
     capUsd: env.AI_DAILY_COST_CAP_USD,
     configured: Boolean(ownKeyLast4 || siteKey),
     ownKeyLast4,
-    keyStorage: keyStorageConfigured(),
+    keyStorage: keySchemaReady && keyStorageConfigured(),
     siteKey,
   };
 }

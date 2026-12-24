@@ -28,6 +28,12 @@ Session-by-session report of what was worked on. Newest first.
   settings validation, env, Agent Desk, supabase setup/upgrade sync), `node scripts/ci/app-guards.mjs`
   (115 files), manual ai-guards grep (0 forbidden references outside the decide service, 0 console
   calls outside the logger).
+- **Deploy-safe fallback before the database upgrade:** when the new key columns/table are not
+  present yet, `getAiSettings` uses the legacy settings select and reports `keyStorage: false`;
+  `agent-desk` shows an empty run feed; key reads/writes treat the missing column as not
+  configured/unavailable. Other errors are unchanged. Unit-tested in
+  `tests/unit/supabase/schema-compat.test.ts`; lint, typecheck, targeted tests, guards and build
+  passed again before the production deploy.
 - **Not verified locally:** pgTAP suites 85/86, integration and e2e cannot run because Docker is not
   running; first CI run failed because suite 86 declared `plan(12)` but ran 13 assertions — fixed
   to `plan(13)` and CI minimum 313, then pushed again. `npm run eval` still needs an Anthropic API
