@@ -2,6 +2,10 @@
 
 Version: 0.2 · Last revised: 2026-11-16
 
+> **Historical document.** This is the prompt queue used while building v0.1 in November 2026. It is
+> kept for provenance only. For current plans see `ROADMAP.md`; for engineering rules see
+> `AGENTS.md` and `CLAUDE.md` (the internal master plan).
+
 This file is a **log**, not a specification. `AGENTS.md` and the documents it lists are authoritative. Do not execute any prompt in this file without the owner explicitly approving it in the current session.
 
 ## Standing rules for every prompt

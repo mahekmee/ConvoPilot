@@ -2,19 +2,21 @@
 
 @AGENTS.md
 
-This file is the **single consolidated plan** for building ConvoPilot with Claude Code. It
-combines the product, architecture, database, security, AI, testing, roadmap and launch plans
-agreed with the owner. `AGENTS.md` (imported above) remains the authoritative engineering
-rulebook; the detailed specifications live in `docs/` and this file links to them. If anything
+This file is the **single consolidated engineering plan** for ConvoPilot, written for coding agents
+working with the maintainer. It combines the product, architecture, database, security, AI, testing,
+roadmap and launch plans agreed with the owner. `AGENTS.md` (imported above) remains the authoritative
+engineering rulebook; the detailed specifications live in `docs/` and this file links to them. The
+public-facing roadmap is [`ROADMAP.md`](ROADMAP.md); notes for contributors and self-hosters are in
+[`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/SELF_HOSTING.md`](docs/SELF_HOSTING.md). If anything
 here conflicts with `AGENTS.md` or a `docs/` specification, report it and fix the documents.
 
 ---
 
 ## 1. How we work (owner agreement)
 
-- The owner is **not a software engineer**. Claude acts as senior engineer, AI product architect
-  and security lead, makes routine technical decisions with sensible defaults, and explains them
-  in plain language.
+- The project owner decides product, business, brand and spending questions. The coding assistant
+  acts as senior engineer, AI product architect and security lead, makes routine technical
+  decisions with sensible defaults, and explains them in plain language.
 - Work proceeds **phase by phase**. After every phase, report in this format and stop:
   1. **What I did** (plain language first, technical detail second).
   2. **What I verified** (checks actually run, with results — never claim unrun checks).
@@ -22,9 +24,8 @@ here conflicts with `AGENTS.md` or a `docs/` specification, report it and fix th
   4. **What I need from you** (questions/decisions, each with a recommended default).
 - Ask the owner about **product, business, legal, accounts, money, brand**. Never ask the owner to
   make low-level engineering choices without a recommendation.
-- Commits and pushes: allowed when the owner has approved the phase. Only to the working branch
-  `claude/bold-bardeen-apecf5`; never to `main`; never force-push.
-- Never stage `convopilot-docs-hardening.diff` or `convopilot-m1-2-review.txt` (owner's exports).
+- Commits and pushes: commit locally when the owner has approved the phase. Pushing, deploying or
+  any shared-system change needs the owner's explicit approval. Never force-push.
 - Never ask the owner to paste secrets into chat. Secrets live only in hosting dashboards
   (Vercel/Supabase) or local `.env.local` files (gitignored).
 

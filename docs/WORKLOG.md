@@ -4,6 +4,43 @@ Session-by-session report of what was worked on. Newest first.
 
 ---
 
+## Session 29 — Open-source readiness and Agent Desk v0 (2026-12-23)
+
+- Owner decisions: Apache 2.0 license; keep the **ConvoPilot** name; build **Agent Desk + MCP**
+  after the research; defer provider adapters (documented on the roadmap).
+- Research and positioning: `docs/POSITIONING.md` (GitHub landscape snapshot, gap analysis,
+  recommendation: open-source command center for personal AI agents, primary ICP solo founders /
+  small-startup operators, Agent Desk as the wedge). Design and MCP plan: `docs/AGENT_DESK.md`.
+- **Agent Desk v0 built:** `/app/agent-desk` (nav between Tasks and Settings) shows waiting
+  approvals (proposed tasks via the existing `TaskList`, plus proposed commitments without a
+  proposed task with their evidence quote, confirm/reject through `decideCommitmentAction`), summary
+  cards (waiting approvals, runs recorded, today's AI spend vs daily cap) and the latest 50 AI runs
+  (workflow label, status, agent, time, model, duration, tokens, cost, conversation link, failure
+  reason). New `public.agent_runs` table + `record_agent_run` definer RPC (content-free run
+  metadata only; RLS select-only; cascade on workspace/conversation erasure); `withAi` records a
+  best-effort row on success and failure with `{ conversationId }` where one exists; recording
+  failures are logged (`agent_run / record_failed`) and never fail the user action. New migration
+  `20261223000100_agent_runs.sql`, pgTAP suite `85_agent_runs.test.sql` (22 tests), catalog
+  allow-list updated, `docs/operations/supabase-setup.sql` regenerated (19 migrations), unit tests
+  for the formatting helpers, Agent Desk added to the authenticated nav e2e loop.
+- **Open-source readiness:** Apache 2.0 `LICENSE` + `NOTICE`; rewritten `README.md`; `CONTRIBUTING.md`,
+  `CODE_OF_CONDUCT.md`, root `SECURITY.md` disclosure policy, issue/PR templates; `ROADMAP.md`;
+  `CHANGELOG.md`; `docs/SELF_HOSTING.md`; scrubbed internal-only references in `CLAUDE.md`,
+  `docs/PRD.md`, `docs/OPENCODE_PROMPTS.md` and the launch playbook link; `docs/DATABASE.md` §2.7.
+- **Verified locally:** `npm run lint`, `npm run typecheck`, `npm run build` (route `/app/agent-desk`
+  present), `node scripts/ci/app-guards.mjs` (110 files), Agent Desk and supabase-setup unit tests.
+  Full `npm test`: 163 passed, 1 failed — the pre-existing `conversations/parse.test.ts` Gmail date
+  test fails on non-UTC machines because the fixture date has no time zone (passes in UTC CI);
+  untouched by this session.
+- **Not verified locally:** pgTAP, integration and Playwright e2e suites could not run because the
+  local Docker daemon is not running (so `85_agent_runs.test.sql` and the nav e2e update need CI).
+  Real-model evaluation still needs an Anthropic key. Nothing was pushed or deployed.
+- Reported by: assistant. Next owner actions: push `main` to GitHub, run CI (Docker-backed suites),
+  deploy to Vercel + Supabase and complete the manual walkthrough, run `npm run eval` with a real
+  key, then confirm provider-adapter priority.
+
+---
+
 ## Session 28 — Database setup without a token (2026-12-06)
 
 - Owner declined to share a Supabase access token and chose to run the setup themselves.

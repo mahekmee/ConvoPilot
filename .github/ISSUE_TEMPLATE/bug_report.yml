@@ -1,0 +1,71 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Do not include real emails, conversations, keys, tokens or
+        personal data.** For security vulnerabilities, use private vulnerability reporting instead
+        (see SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        Steps to reproduce:
+        1. ...
+        2. ...
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Communication Studio
+        - Agent Desk / approvals
+        - Contacts
+        - Conversations / ask history
+        - Tasks & commitments
+        - Settings / account / sign-in
+        - Database / RLS / migrations
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Tag, branch or commit SHA you are running.
+      placeholder: main @ a1b2c3d
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Local development (npm run dev + local Supabase)
+        - Local production build (npm run build + npm start)
+        - Hosted (Supabase Cloud + Vercel)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Redact tokens, URLs with secrets, email addresses and message content.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I removed all private data, keys and tokens from this report.
+          required: true

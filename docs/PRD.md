@@ -1,8 +1,8 @@
 # ConvoPilot — Product Requirements Document (PRD)
 
-Version: 0.3 · Status: Draft for review · Owner: Mahek · Last revised: 2026-11-16
+Version: 0.3 · Status: Draft for review · Last revised: 2026-11-16
 
-Nothing in this document is implemented yet (see `WORKLOG.md`). Technical requirements are specified in `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md` and `AGENT_DESIGN.md`.
+The v0.1 scope below is implemented locally (see `docs/ACCEPTANCE.md` and `docs/WORKLOG.md`); real-model evaluation and hosted deployment are still open. Technical requirements are specified in `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md` and `AGENT_DESIGN.md`.
 
 ## 1. Problem (hypothesis)
 

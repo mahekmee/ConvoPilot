@@ -1,5 +1,10 @@
 # Setting up the Supabase database yourself (Option A — no access token)
 
+> **Maintainer playbook.** This guide was written for the project's own hosted setup. In a
+> self-hosted copy, "Claude" means your coding assistant or you, and "Claude never gets access"
+> simply means nobody else needs access to your Supabase account. For a general overview see
+> [../SELF_HOSTING.md](../SELF_HOSTING.md).
+
 You run two prepared scripts in the Supabase dashboard and change a few settings by hand. Claude
 never gets access to your Supabase account. About 15 minutes. Dashboard menu names can differ
 slightly from what is written here; if something does not match, tell Claude what you see.

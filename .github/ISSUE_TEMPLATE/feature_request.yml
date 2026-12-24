@@ -1,0 +1,63 @@
+name: Feature request
+description: Suggest a feature or improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ConvoPilot has a few locked principles: the AI proposes and the user decides, nothing is
+        sent without explicit approval, every AI fact carries evidence, and data is isolated per
+        workspace. Ideas that respect those principles are very welcome.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation you are in and what is hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like to happen? Screenshots or mock-ups are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Communication Studio
+        - Agent Desk / approvals / activity
+        - MCP or external agents
+        - Contacts
+        - Conversations / search
+        - Tasks & commitments
+        - AI providers
+        - Import / connectors
+        - Self-hosting / operations
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you be willing to work on this?
+      options:
+        - "Yes, I can open a pull request"
+        - "Yes, with guidance"
+        - "No, just suggesting"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and the roadmap, and this is not already planned or reported.
+          required: true

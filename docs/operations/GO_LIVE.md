@@ -1,5 +1,9 @@
 # H1 — Go-live checklist (waitlist online)
 
+> **Maintainer playbook.** This checklist was written for the project's own go-live. In a
+> self-hosted copy, "Claude" means your coding assistant (or you), and the owner steps are yours.
+> For a general overview see [../SELF_HOSTING.md](../SELF_HOSTING.md).
+
 Goal of stage A: the landing page and waitlist live on a free `*.vercel.app` address, storing
 sign-ups in the hosted Supabase **production** project. Sign-in for invited users comes in stage B
 (needs a domain + Resend, see §5).

@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to ConvoPilot are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- **Agent Desk v0** (`/app/agent-desk`): a supervision view showing AI runs (workflow, status,
+  model, duration, tokens, cost) and everything waiting for approval (proposed tasks and proposed
+  commitments with their evidence quotes). Approve/reject reuses the existing audited decision
+  functions.
+- **`agent_runs` table + `record_agent_run` RPC**: workspace-scoped, read-only for clients (RLS),
+  written only through a validated SECURITY DEFINER function. Content-free (codes, counts, cost,
+  links). Deleted with its workspace or erased conversation.
+- `withAi` now records a best-effort `agent_runs` row on success and failure with the conversation
+  link where one exists; recording failures are logged and never fail the user action.
+- New pgTAP suite `supabase/tests/85_agent_runs.test.sql`, unit tests for Agent Desk formatting, and
+  an Agent Desk entry in the authenticated navigation e2e test.
+- **Open-source readiness:** Apache 2.0 `LICENSE`, `NOTICE`, rewritten `README.md`,
+  `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` disclosure policy, issue and pull request
+  templates, `ROADMAP.md`, this changelog.
+- **Documentation:** `docs/SELF_HOSTING.md`, `docs/POSITIONING.md` (landscape research and
+  positioning recommendation), `docs/AGENT_DESK.md` (v0 design and MCP roadmap).
+
+### Changed
+
+- `docs/DATABASE.md` documents `agent_runs` and `record_agent_run`.
+- `docs/operations/supabase-setup.sql` regenerated with the new migration.
+- Scrubbed internal-only references from `CLAUDE.md`, `docs/PRD.md` and the launch playbook link;
+  `docs/OPENCODE_PROMPTS.md` marked as historical.
+
+## [0.1.0] — 2026-11-18
+
+First locally verified feature-complete version (mock AI; real-model evaluation and hosted
+deployment still pending at release time).
+
+### Added
+
+- Communication Studio: paste or import `.txt`/`.md`/`.eml` threads and WhatsApp chat exports;
+  Zod-validated, cited thread analysis; reply drafts in the user's confirmed writing style; edit,
+  save, copy and delete drafts.
+- Contacts: save senders, link threads, contact detail pages with recent messages.
+- Conversations: searchable list, keyword search, and "ask history" with a bounded read-only tool
+  loop and citations (or an honest "no record").
+- Commitments and tasks: AI proposals with required citations, explicit user confirmation or
+  rejection, task approval/reopen/done/dismiss, and a dashboard of what needs attention.
+- Invite-only passwordless (magic link) authentication with scanner-safe email link handling,
+  private workspace per user, operator console for waitlist review and invitations.
+- Waitlist landing page, privacy notice draft, account export and deletion.
+- Pre-launch data lifecycle: soft delete, 30-day restore ("Recently deleted"), scheduled permanent
+  erasure, operator account restore, time-zone-aware due dates.
+- AI runtime guard rails: per-workspace consent opt-in, row-locked cost reservations, daily cost
+  cap, per-request token budgets, deadlines, usage ledger, content-free logs.
+- Database security foundation: RLS on every public table, composite workspace-scoped foreign keys,
+  `app_private` schema, column/function grants, append-only audit log, fail-closed defaults.
+- Testing and CI: Vitest unit tests, pgTAP database suites, Auth/RLS integration tests, Playwright
+  end-to-end tests, model evaluation harness on synthetic threads, architecture/security guards,
+  Gitleaks history scan.
