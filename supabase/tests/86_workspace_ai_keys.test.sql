@@ -2,7 +2,7 @@
 -- isolation between users and privilege limits. Synthetic data only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 create function pg_temp.as_user(p_id uuid) returns void
 language sql as $$

@@ -32,7 +32,7 @@ All notable changes to ConvoPilot are documented here. The format follows
   site key. The per-workspace daily cost cap still applies.
 - New migration `20261224000100_workspace_ai_keys.sql` (two encrypted-key columns on
   `workspace_settings`, paired-null constraint, owner-only update grant), pgTAP suite
-  `supabase/tests/86_workspace_ai_keys.test.sql` (12 tests), unit tests for the key vault and key
+  `supabase/tests/86_workspace_ai_keys.test.sql` (13 tests), unit tests for the key vault and key
   validation, and `tests/unit/ops/supabase-setup.test.ts` coverage for the incremental upgrade.
 
 ### Changed
@@ -44,7 +44,7 @@ All notable changes to ConvoPilot are documented here. The format follows
 - New `docs/operations/supabase-upgrade-20261224.sql` (generated): incremental one-transaction
   upgrade for existing projects that applied migrations through `20261125000100`.
 - `.env.example`, `docs/SELF_HOSTING.md` and `README.md` document `AI_KEY_ENCRYPTION_KEY` and the
-  bring-your-own-key flow; CI pgTAP minimum raised from 278 to 312 tests.
+  bring-your-own-key flow; CI pgTAP minimum raised from 278 to 313 tests.
 - Scrubbed internal-only references from `CLAUDE.md`, `docs/PRD.md` and the launch playbook link;
   `docs/OPENCODE_PROMPTS.md` marked as historical.
 

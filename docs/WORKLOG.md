@@ -18,8 +18,8 @@ Session-by-session report of what was worked on. Newest first.
   only, never plaintext back), informs the user when no key is available, and the Agent Desk / AI
   settings copy points to Settings instead of claiming only the operator can configure AI.
 - **Tests/config:** new `tests/unit/ai/key-vault.test.ts` and `tests/unit/validation/settings.test.ts`;
-  pgTAP `supabase/tests/86_workspace_ai_keys.test.sql` (plan 12; suite 85 has 22) → CI
-  `MIN_PGTAP_TESTS` raised 278 → 312; regenerated `docs/operations/supabase-setup.sql` (20
+  pgTAP `supabase/tests/86_workspace_ai_keys.test.sql` (plan 13; suite 85 has 22) → CI
+  `MIN_PGTAP_TESTS` raised 278 → 313; regenerated `docs/operations/supabase-setup.sql` (20
   migrations) and added generated `docs/operations/supabase-upgrade-20261224.sql` for the existing
   hosted project (guarded by `20261125000100` and the two new versions); `supabase-check.sql`
   expects 20 setup steps and 18 tables. Docs updated: `.env.example`, `README.md`,
@@ -29,7 +29,9 @@ Session-by-session report of what was worked on. Newest first.
   (115 files), manual ai-guards grep (0 forbidden references outside the decide service, 0 console
   calls outside the logger).
 - **Not verified locally:** pgTAP suites 85/86, integration and e2e cannot run because Docker is not
-  running; `npm run eval` still needs an Anthropic API key (not set in this shell). Supabase CLI is
+  running; first CI run failed because suite 86 declared `plan(12)` but ran 13 assertions — fixed
+  to `plan(13)` and CI minimum 313, then pushed again. `npm run eval` still needs an Anthropic API
+  key (not set in this shell; it skips the real-model test). Supabase CLI is
   not logged in, so the hosted database upgrade must be run in the Supabase SQL Editor by the owner
   before the new app build is deployed; Vercel CLI is logged in (`mahekimtiyaz7-9591`, project
   `convopilot`) and will be updated after that.

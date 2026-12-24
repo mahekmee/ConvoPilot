@@ -159,8 +159,8 @@ Deviations from §5, decided as engineering defaults (owner may override):
 - Key selection in `withAi`: the workspace's own key if saved (even if unreadable after an
   `AI_KEY_ENCRYPTION_KEY` rotation, in which case the run fails rather than falling back), else
   the site-wide `ANTHROPIC_API_KEY`, else `not_configured`. The per-workspace daily cost cap still
-  applies. Tests: `supabase/tests/86_workspace_ai_keys.test.sql`; pgTAP plans 22 + 12 in suites 85
-  and 86 (CI minimum 312).
+  applies. Tests: `supabase/tests/86_workspace_ai_keys.test.sql`; pgTAP plans 22 + 13 in suites 85
+  and 86 (CI minimum 313).
 
 Changes from earlier drafts (justified):
 
