@@ -4,6 +4,89 @@ Session-by-session report of what was worked on. Newest first.
 
 ---
 
+## Session 31 — Architecture review, competitor scan, Benchmark tab (2026-12-24)
+
+- Owner asked for (1) a whole-project technical review, (2) confirmation that the BYOK/deploy work
+  did not change UI/UX design, (3) competitor research and a new **Benchmark** tab comparing
+  competitors, and (4) help with the Supabase SQL Editor error caused by pasting the raw GitHub URL
+  of `supabase-upgrade-20261224.sql` instead of its contents.
+- **Technical review (read-only, no code changes):** three independent audits covered database/auth
+  security, the AI layer, and frontend/UX/tests. Verdict: above-typical, security-conscious MVP with
+  strong RLS/grant isolation, invite-only auth, audited proposal decisions, AES-GCM BYOK, meaningful
+  CI and e2e coverage. Concrete issues to fix next were recorded honestly:
+  - High: the daily-cap check in `20261125000100_ai_reliability.sql` only applies the
+    `cost + reserved > cap` test when `reserved_micro_usd > 0`, so a run can exceed the cap when no
+    reservation is open; timeouts (`withAi` deadline race and provider timeout) reject the promise
+    without aborting the upstream HTTP request, so timed-out calls keep billing and are
+    under-recorded in usage.
+  - Medium: the tool loop slices calls to 6 but the Anthropic adapter still sends the full
+    `providerState`, which can corrupt the transcript after a >6-call round; `askHistory` lacks its
+    promised repair retry and its worst-case token budget (16k) is below the 5×4k tool-loop maximum;
+    user instructions are wrapped as untrusted while the preamble forbids following that block;
+    some derived fields (urgency, confidence) and the thread subject sit outside citation/evidence
+    gates; a draft falls back to citing the latest inbound message even when no valid citation was
+    produced.
+  - Low / drift: retry has no backoff; prompt estimate ignores tool schemas/CJK; pricing ignores
+    cache tokens; key-vault AAD is not bound to the workspace id; production AI base URL accepts any
+    `http://127.0.0.1`; some service reads rely on RLS without explicit workspace filters; stale
+    docs (ROADMAP gates, PRD screen counts, SECURITY "not implemented" lines).
+- **UI/UX impact of recent work (precise):** `4b64821` (BYOK) and `f16aa38` (deploy fallback) made
+  only additive Settings changes (new `ai-key-settings.tsx` panel and copy) plus one-line Agent Desk
+  copy; no design tokens, layout, nav or landing changes. `a70dc4a` (Agent Desk v0) added the Agent
+  Desk page and one nav entry. `0628db5` (open-source readiness) touched no files under `src/` or
+  `public/`.
+- **Competitor research (2026-12-24, public sources; full table in `docs/POSITIONING.md` §2.1):**
+  Inbox Zero is the closest open-source competitor (AGPL-3.0, 13.4k GitHub stars, self-host or
+  hosted $20–25/user/mo, Gmail/Outlook/calendar, rules, Reply Zero, per-account BYO key across 8
+  providers, MCP server, confirmations for high-impact chat actions). NeatMail (ELv2
+  source-available; hosted $9/$19) tracks promises and drafts follow-ups. Fyxer (Free, Pro
+  $37–49, Team $64–99 + credits), Superhuman Mail (from $25/member/mo annual), Shortwave
+  ($30/$45/$120 per seat/mo), Microsoft 365 Copilot ($30/user/mo annual), and Lindy (free credits,
+  Team $49.99/5k credits) are closed hosted assistants with no self-hosting, no per-run cost ledger
+  and no evidence-linked commitments. HumanLayer (Apache-2.0, hosted shut down in 2026) is
+  developer approval plumbing. Positioning narrowed accordingly: do not fight Inbox Zero on inbox
+  automation; win on the approval-first chief-of-staff workspace + Agent Desk (per-run ledger,
+  evidence-linked proposals, no-send guarantee, per-workspace encrypted key, Apache-2.0).
+- **Benchmark tab built (`/app/benchmark`):** static, source-linked data in
+  `src/lib/services/benchmark.ts` (ConvoPilot + 8 competitors, 8 capabilities, 4 defensible
+  differences, 4 honest places where competitors are ahead, dated snapshot `2026-12-24`, method and
+  source links). Presentation lives in `src/app/app/benchmark/benchmark-view.tsx`
+  (`BenchmarkView`); route `src/app/app/benchmark/page.tsx` only adds metadata and `ProtectedPage`
+  (`wide`). The view has a four-card summary strip, comparison matrix with per-cell notes and a
+  legend, competitor-edge section and method/sources section. Nav entry added between Agent Desk and
+  Settings (`nav-links.tsx`). No database migration or new dependency.
+- **Tests/docs:** new `tests/unit/services/benchmark.test.ts` (data completeness, source URLs,
+  ConvoPilot's own claims, no competitor claims a per-run ledger yet); `tests/e2e/auth.spec.ts` nav
+  loop adds Benchmark and checks the table/ConvoPilot row; README, CHANGELOG, ROADMAP,
+  `docs/POSITIONING.md` and `docs/AGENT_DESK.md` updated.
+- **Checks run:** `npm run lint` (pass), `npm run typecheck` (pass after clearing stale
+  `.next/dev` types from the removed preview route), `node scripts/ci/app-guards.mjs` (119 files,
+  pass), `npx vitest run tests/unit/services/benchmark.test.ts` (4 tests, pass; earlier with
+  `agent-desk.test.ts`, 7 tests, pass) and `npm run build` (pass; `/app/benchmark` in route table).
+  Manual AI-guard grep: `decide_proposal`/`approve_task` only in `proposals/decide.ts`; no
+  console/fetch/use-cache in the new page. **Local dev run (2026-12-25):** `npx next dev -p 3100`
+  with placeholder `NEXT_PUBLIC_SUPABASE_URL`/`ANON_KEY` and `NEXT_PUBLIC_APP_URL`; a temporary
+  `/benchmark-preview` harness (deleted after the run; briefly recreated for the owner's on-screen
+  review in the real app shell and deleted before commit) rendered `BenchmarkView` without auth and
+  returned 200. Playwright checked 1440×1000 and 390×844: 0 console errors (2 warnings about
+  preloaded brand logos on the harness page), no horizontal page overflow on mobile, table scrolls
+  sideways inside its card (scrollWidth 1453 vs clientWidth 1167) and the "Starts at" column becomes
+  visible. Visual check found and fixed two layout issues in `benchmark-view.tsx`: the Product column
+  was squeezed to ~110px (now `min-w-[240px]`) and the "Apache-2.0" card value wrapped on mobile
+  (now a smaller mobile size with `whitespace-nowrap`). `/app/benchmark` with no session returned
+  `303 → /login`. **Not verified locally:** `bash scripts/ci/ai-guards.sh` (installed Git Bash lacks
+  `pipefail` support), full `npm test` (interrupted by a server restart; the known pre-existing IST
+  timezone failure in `conversations/parse.test.ts` is unrelated), and Playwright e2e / pgTAP
+  (Docker not usable in this session; CI runs them). The first `npm run build` attempt had a
+  transient worker crash at static-page generation (low free memory); the retry after stopping
+  Docker Desktop passed cleanly.
+- **Supabase upgrade error:** the SQL Editor received the raw GitHub URL, not SQL, so Postgres
+  raised `42601 syntax error at or near "https"`. The file itself is correct: open the URL in a
+  browser (or the local `docs/operations/supabase-upgrade-20261224.sql`), copy the full SQL text
+  only, paste it into a new SQL Editor query and Run, then run `supabase-check.sql`.
+
+---
+
 ## Session 30 — Bring-your-own AI key for 3 people (2026-12-24)
 
 - Owner asked for the next steps one by one (push, deploy, eval, next feature) so **3 people can

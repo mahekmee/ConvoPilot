@@ -38,12 +38,17 @@ test.describe("sign-in and protected app", () => {
       ["Conversations", "Conversations"],
       ["Tasks", "Tasks"],
       ["Agent Desk", "Agent Desk"],
+      ["Benchmark", "Benchmark"],
       ["Settings", "Settings"],
       ["Dashboard", "Dashboard"],
     ] as const) {
       await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click();
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     }
+
+    await page.goto("/app/benchmark");
+    await expect(page.getByRole("table")).toBeVisible();
+    await expect(page.getByRole("row", { name: /ConvoPilot/ })).toBeVisible();
 
     await page.goto("/app/settings");
     await page.getByRole("button", { name: "Sign out", exact: true }).click();

@@ -20,7 +20,7 @@ email assistants have no governance layer.
 
 ### 2.1 User-facing screen: `/app/agent-desk`
 
-Navigation label **Agent Desk**, between Tasks and Settings. `ProtectedPage` enforces sign-in and
+Navigation label **Agent Desk**, between Tasks and Benchmark. `ProtectedPage` enforces sign-in and
 workspace membership before anything renders. The page has three parts:
 
 1. **Summary cards**

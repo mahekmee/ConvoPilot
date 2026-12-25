@@ -19,6 +19,12 @@ All notable changes to ConvoPilot are documented here. The format follows
   link where one exists; recording failures are logged and never fail the user action.
 - New pgTAP suite `supabase/tests/85_agent_runs.test.sql`, unit tests for Agent Desk formatting, and
   an Agent Desk entry in the authenticated navigation e2e test.
+- **Benchmark tab** (`/app/benchmark`): a dated, source-linked comparison of ConvoPilot with Inbox
+  Zero, NeatMail, Fyxer, Superhuman Mail, Shortwave, Microsoft 365 Copilot, Lindy and HumanLayer
+  across open source, own AI key, approval gate, run & cost ledger, evidence links, promises, inbox
+  sync and external agents. Includes four defensible differences and four honest places where
+  competitors are ahead. Static data lives in `src/lib/services/benchmark.ts`, with unit tests and a
+  nav/table check in the authenticated e2e test.
 - **Open-source readiness:** Apache 2.0 `LICENSE`, `NOTICE`, rewritten `README.md`,
   `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` disclosure policy, issue and pull request
   templates, `ROADMAP.md`, this changelog.
@@ -37,6 +43,9 @@ All notable changes to ConvoPilot are documented here. The format follows
 
 ### Changed
 
+- `docs/POSITIONING.md` now includes the 2026-12-24 commercial and close-competitor scan (Inbox
+  Zero as the real open-source benchmark, NeatMail, Fyxer, Superhuman, Shortwave, Microsoft 365
+  Copilot, Lindy, HumanLayer) and the narrowed positioning around approval-first supervision.
 - `docs/DATABASE.md` documents `agent_runs` and `record_agent_run`, and the personal-key columns
   (§2.7–§2.8).
 - `docs/operations/supabase-setup.sql` regenerated with the new migrations (20 total);

@@ -16,17 +16,23 @@ plan lives in [docs/AGENT_DESK.md](docs/AGENT_DESK.md); the competitive reasonin
   content-free feed of AI runs with model, duration, tokens, cost and daily cap.
 - **Open-source readiness** — Apache 2.0 license, README, contributing guide, code of conduct,
   security policy, issue/PR templates, self-hosting guide, positioning research.
+- **Hosted and BYOK** — deployed at [convopilot-three.vercel.app](https://convopilot-three.vercel.app)
+  (invite-only; each person saves their own encrypted Anthropic key in Settings).
+- **Benchmark** — `/app/benchmark` compares ConvoPilot with eight alternatives from dated public
+  sources, including where competitors are ahead.
+- **CI** — runs pgTAP, Auth/RLS integration and Playwright e2e suites with minimum test-count gates
+  (the `agent_runs` and BYOK suites are included).
 
 ### Gates before a public launch
 
 These are open and honestly tracked in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) §6:
 
 1. Run the model evaluation (`npm run eval`) against a real Anthropic key and publish results.
-2. Deploy a hosted instance (Supabase Cloud + Vercel + custom domain + sending domain) and complete
-   a manual walkthrough.
+2. Apply the hosted database upgrade (`docs/operations/supabase-upgrade-20261224.sql`) and complete
+   a manual walkthrough of BYOK and Agent Desk on the live site.
 3. Privacy notice / legal review.
-4. Add Agent Desk browser coverage (approve/reject from the desk) and make sure database tests run
-   in CI with the new `agent_runs` suite.
+4. Add Agent Desk browser coverage (approve/reject from the desk) and a BYOK e2e test (save/remove
+   key in Settings).
 5. Optional but valuable: screenshots/GIFs for the README and a public demo.
 
 ## Next (v0.1.x → v0.2)

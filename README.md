@@ -31,6 +31,9 @@ waiting for your decision.
 - **Agent Desk** (`/app/agent-desk`) — the supervision view: tasks and promises waiting for your
   approval with their evidence, plus a feed of every AI run with model, duration, tokens, cost and
   the daily spending cap. Runs carry no message content, prompts or output.
+- **Benchmark** (`/app/benchmark`) — a dated, source-linked comparison with eight alternatives
+  (Inbox Zero, NeatMail, Fyxer, Superhuman Mail, Shortwave, Microsoft 365 Copilot, Lindy,
+  HumanLayer): what ConvoPilot solves differently, and where competitors are still ahead.
 - **Account basics** — invite-only passwordless sign-in, private workspace per user, writing style,
   time zone, data export, 30-day "Recently deleted" restore, and permanent erasure after 30 days.
 - **Bring your own AI key** — each person can add their own Anthropic API key in **Settings**. It is

@@ -11,6 +11,7 @@ export const APP_NAV = [
   { href: "/app/conversations", label: "Conversations" },
   { href: "/app/tasks", label: "Tasks" },
   { href: "/app/agent-desk", label: "Agent Desk" },
+  { href: "/app/benchmark", label: "Benchmark" },
   { href: "/app/settings", label: "Settings" },
 ] as const;
 
