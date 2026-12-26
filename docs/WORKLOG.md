@@ -4,6 +4,21 @@ Session-by-session report of what was worked on. Newest first.
 
 ---
 
+## Session 32 — Benchmark live, Vercel GitHub auto-deploy (2026-12-26)
+
+- Benchmark tab shipped: commit `c7cc18d` pushed to `main` and deployed to
+  https://convopilot-three.vercel.app with `vercel --prod` (deployment `convopilot-5efolmgmz`), because the
+  Vercel project was not yet connected to GitHub. Live checks: home `200`, `/api/health`
+  `{"status":"ok"}`, signed-out `/app/benchmark` -> `303 /login`.
+- Owner connected the Vercel project `convopilot` to `mahekmee/ConvoPilot` (GitHub), production branch
+  `main`. This docs-only commit is the first push through that connection and confirms automatic
+  production deployment; no app code changed.
+- Owner-side go-live steps still open: run `docs/operations/supabase-upgrade-20261224.sql` in the
+  Supabase SQL Editor then `docs/operations/supabase-check.sql` (expect 10 PASS; row 10 aside if
+  accounts already exist); configure custom SMTP and invitations for the three users.
+
+---
+
 ## Session 31 — Architecture review, competitor scan, Benchmark tab (2026-12-24)
 
 - Owner asked for (1) a whole-project technical review, (2) confirmation that the BYOK/deploy work
